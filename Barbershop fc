@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARBERSHOP FC</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f2f2f2; margin:0; padding:0;}
+    header { background-color: #222; color: #fff; text-align:center; padding:20px; }
+    header img { height:50px; vertical-align: middle; margin-right:10px; }
+    header span { font-size:24px; font-weight:bold; vertical-align: middle; }
+    main { padding:20px; max-width: 500px; margin:auto; background:#fff; border-radius:10px; margin-top:20px;}
+    input, button { font-size:18px; padding:10px; margin-top:10px; }
+    input { width:120px; }
+    button { background:#222; color:#fff; border:none; border-radius:5px; cursor:pointer; width:150px; }
+    button:hover { background:#444; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+    th { background:#eee; }
+    .delete-btn { background:#c00; padding:5px 10px; border-radius:5px; }
+    .delete-btn:hover { background:#f55; }
+</style>
+</head>
+<body>
+
+<header>
+    <img src="https://i.ibb.co/3hP7F8R/barber-logo.png" alt="Logo">
+    <span>BARBERSHOP FC</span>
+</header>
+
+<main>
+    <div>
+        <label>Precio por corte: ₲</label>
+        <input type="number" id="precio" value="50000" min="0">
+        <button onclick="agregarCorte()">+1 Corte</button>
+    </div>
+
+    <h3>Historial de cortes</h3>
+    <table id="historial">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fecha y Hora</th>
+                <th>Precio</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h3>Total acumulado: ₲<span id="total">0</span></h3>
+</main>
+
+<script>
+let historial = JSON.parse(localStorage.getItem('historial')) || [];
+let total = parseFloat(localStorage.getItem('total')) || 0;
+const tbody = document.querySelector('#historial tbody');
+const totalSpan = document.getElementById('total');
+
+function mostrarHistorial() {
+    tbody.innerHTML = '';
+    historial.forEach((corte, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${corte.fecha}</td>
+            <td>₲${corte.precio}</td>
+            <td><button class="delete-btn" onclick="borrarCorte(${index})">Eliminar</button></td>
+        `;
+        tbody.appendChild(row);
+    });
+    totalSpan.textContent = total.toFixed(0);
+}
+
+function agregarCorte() {
+    const precio = parseFloat(document.getElementById('precio').value);
+    if(isNaN(precio) || precio < 0){ alert('Ingresa un precio válido'); return; }
+    const fecha = new Date().toLocaleString();
+    historial.push({fecha, precio});
+    total += precio;
+    guardarDatos();
+    mostrarHistorial();
+}
+
+function borrarCorte(index) {
+    total -= historial[index].precio;
+    historial.splice(index,1);
+    guardarDatos();
+    mostrarHistorial();
+}
+
+function guardarDatos() {
+    localStorage.setItem('historial', JSON.stringify(historial));
+    localStorage.setItem('total', total.toFixed(0));
+}
+
+mostrarHistorial();
+</script>
+
+</body>
+</html>
